@@ -4,6 +4,7 @@ Tests for validate.py
 
 import os
 import textwrap
+from unittest import mock
 
 from path import Path
 
@@ -107,3 +108,16 @@ class TestValidate(I18nToolTestCase):
             """)
         with open("foo.prob") as f:
             self.assertEqual(f.read(), expected_output)
+
+    def test_msgfmt_check_non_utf8_output(self):
+        filename = str(TEST_DATA / "django_before.po")
+        err = b"django-partial.po:9602: 'msgstr' is not a valid format string: '\xd0' cannot start a field name.\n"
+        with mock.patch.object(validate, "call", return_value=(b"", err)) as call:
+            self.assertTrue(validate.msgfmt_check_po_file(str(TEST_DATA), filename))
+        call.assert_called_once()
+        self.assertIn("django_before.po", call.call_args.args[0])
+
+    def test_msgfmt_check_valid_output(self):
+        filename = str(TEST_DATA / "django_before.po")
+        with mock.patch.object(validate, "call", return_value=(b"", b"")):
+            self.assertFalse(validate.msgfmt_check_po_file(str(TEST_DATA), filename))
