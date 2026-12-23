@@ -76,8 +76,8 @@ def msgfmt_check_po_file(locale_dir, filename):
     rfile = os.path.relpath(filename, locale_dir)
     out, err = call(f'msgfmt -c -o /dev/null {rfile}', working_directory=locale_dir)
     if err:
-        log.info('\n%s', out.decode('utf8'))
-        log.warning('\n%s', err.decode('utf8'))
+        log.info('\n%s', out.decode('utf8', errors='replace'))
+        log.warning('\n%s', err.decode('utf8', errors='replace'))
         found_problems = True
 
     return found_problems
